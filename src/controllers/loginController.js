@@ -2,8 +2,15 @@ const express = require("express");
 const pool = require("../db");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const { validationResult } = require("express-validator");
 
 exports.register = async (req, res) => {
+  const vresult = validationResult(req);
+  if (!vresult.isEmpty()) {
+    return res.status(400).json({ errors: vresult.array() });
+  }
+
+
   const { username, email, password } = req.body;
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -17,9 +24,16 @@ exports.register = async (req, res) => {
     console.error(err);
     res.status(500).json({ message: err.message });
   }
-};
+
+  };
 
 exports.login = async (req, res) => {
+  const vresult = validationResult(req);
+  if (!vresult.isEmpty()) {
+    return res.status(400).json({ errors: vresult.array() });
+  }
+
+
   const { username, password } = req.body;
   try {
     const userResult  = await pool.query(
